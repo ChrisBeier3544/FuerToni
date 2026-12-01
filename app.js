@@ -173,11 +173,14 @@
     return n === FRUEHES_TUERCHEN && d.jahr === KALENDER.jahr && d.monat === 11 && d.tag >= 26;
   }
   // gilt nur für die Türchen selbst (Ostereier und alles andere richten sich weiter nach dem Datum)
-  // Ausnahme: das 1. Türchen öffnet sich schon um Mitternacht (alle anderen weiter um 4 Uhr)
+  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr (alle anderen weiter um 4 Uhr)
+  // feste Uhrzeiten (deutsche Zeit) für diese Türchen
+  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35" };
+  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr" };
+  function fruehZeit(n) { return FRUEHER_AB[n] ? berlinZeitpunkt(FRUEHER_AB[n]) : null; }
   function erstesFrei(n) {
-    if (n !== 1) return false;
-    const e = berlinDatum(jetzt());
-    return e.jahr > KALENDER.jahr || (e.jahr === KALENDER.jahr && e.monat === 12);
+    const t = fruehZeit(n);
+    return t !== null && jetzt() >= t;
   }
   function tuerFrei(n, d) { return istVerfuegbar(n, d) || fruehFrei(n, d) || erstesFrei(n); }
   function istVerfuegbar(n, d) {
@@ -409,7 +412,7 @@
     for (const [n, t] of tueren) {
       const frei = zeitBereit && tuerFrei(n, d);
       const istOffen = frei && geoeffnet.has(n);
-      const istHeute = frei && ((d.jahr === KALENDER.jahr && d.monat === 12 && d.tag === n) || (n === 1 && d.monat === 11 && erstesFrei(1)));
+      const istHeute = frei && ((d.jahr === KALENDER.jahr && d.monat === 12 && d.tag === n) || (erstesFrei(n) && !istVerfuegbar(n, d)));
 
       t.knopf.classList.toggle("gesperrt", !frei);
       t.knopf.classList.toggle("verfuegbar", frei);
@@ -463,6 +466,16 @@
       return;
     }
     if (d.jahr === KALENDER.jahr && d.monat === 12) {
+      // das nächste Türchen ist schon früher offen
+      const naechste = d.tag + 1;
+      if (d.tag < 24 && erstesFrei(naechste)) {
+        if (!geoeffnet.has(d.tag) && !geoeffnet.has(naechste)) { el.status.textContent = "Heute darfst du Türchen " + d.tag + " und " + naechste + " öffnen ✨"; return; }
+        if (!geoeffnet.has(naechste)) { el.status.textContent = "Türchen " + naechste + " ist schon offen und wartet auf dich ✨"; return; }
+        if (geoeffnet.has(d.tag) && naechste < 24) { el.status.textContent = "Türchen " + (naechste + 1) + " öffnet sich am " + (naechste + 1) + ". Dezember um 4 Uhr ♥️"; return; }
+      }
+      // es öffnet sich heute noch früher als sonst
+      const bald = d.tag < 24 && fruehZeit(naechste) !== null ? fruehZeit(naechste) - jetzt() : -1;
+      if (bald > 0 && bald < 86400000 && geoeffnet.has(d.tag)) { el.status.textContent = "Heute um " + FRUEHER_AB[naechste].slice(11) + " Uhr wartet Türchen " + naechste + " auf dich ♥️"; return; }
       if (nachtFenster && d.tag < 24 && geoeffnet.has(d.tag)) el.status.textContent = "Um 4 Uhr wartet Türchen " + (d.tag + 1) + " auf dich ♥️";
       else if (geoeffnet.has(d.tag) && inhalt(d.tag).statusOffen) el.status.textContent = inhalt(d.tag).statusOffen;
       else if (inhalt(d.tag).status) el.status.textContent = inhalt(d.tag).status;
@@ -495,7 +508,7 @@
 
   function gesperrtNachricht(n) {
     // Im Dezember gilt in Deutschland UTC + 1, 4:00 Uhr = 3:00 UTC
-    const freiAb = Date.UTC(KALENDER.jahr, 11, n, (n === 1 ? 0 : FREISCHALT_STUNDE) - 1, 0, 0);
+    const freiAb = fruehZeit(n) !== null ? fruehZeit(n) : Date.UTC(KALENDER.jahr, 11, n, FREISCHALT_STUNDE - 1, 0, 0);
     const rest = Math.max(0, freiAb - jetzt());
     const name = KOSENAMEN[n % KOSENAMEN.length];
     if (rest < 86400000) {
@@ -505,7 +518,7 @@
     }
     const tage = Math.floor(rest / 86400000);
     const spruch = ["Geduld, " + name + " ♥️", "Nicht schummeln, " + name + " 😘", "Die Capys bewachen dieses Türchen noch 🔒", "Na na na, " + name + " 🙈"][(n >> 2) % 4];
-    return spruch + " Türchen " + n + (n === 1 ? " öffnet sich erst um Mitternacht zum 1. Dezember. Noch " : " öffnet sich erst am " + n + ". Dezember um 4 Uhr. Noch ") + tage + (tage === 1 ? " Tag" : " Tage") + " ♥️";
+    return spruch + " Türchen " + n + (FRUEHER_TEXT[n] ? " öffnet sich erst " + FRUEHER_TEXT[n] + ". Noch " : " öffnet sich erst am " + n + ". Dezember um 4 Uhr. Noch ") + tage + (tage === 1 ? " Tag" : " Tage") + " ♥️";
   }
 
   function schaukleAnhaenger(knopf) {
