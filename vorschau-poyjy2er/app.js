@@ -163,10 +163,10 @@
     return n === FRUEHES_TUERCHEN && d.jahr === KALENDER.jahr && d.monat === 11 && d.tag >= 26;
   }
   // gilt nur für die Türchen selbst (Ostereier und alles andere richten sich weiter nach dem Datum)
-  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr (alle anderen weiter um 4 Uhr)
+  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr, Türchen 3 am 2.12. um 23 Uhr (alle anderen weiter um 4 Uhr)
   // feste Uhrzeiten (deutsche Zeit) für diese Türchen
-  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35" };
-  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr" };
+  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00" };
+  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr" };
   function fruehZeit(n) { return FRUEHER_AB[n] ? berlinZeitpunkt(FRUEHER_AB[n]) : null; }
   function erstesFrei(n) {
     const t = fruehZeit(n);
@@ -204,6 +204,17 @@
     } catch (_) { /* egal – dann eben ohne Merken */ }
   }
   const geoeffnet = ladeGeoeffnet();
+  // Türchen 6 war im November schon früher offen. Es geht einmalig wieder zu,
+  // damit Toni es am 6.12. nochmal öffnen (und freirubbeln) darf.
+  try {
+    if (localStorage.getItem("toni-tuer6-wieder-zu") !== "1") {
+      localStorage.setItem("toni-tuer6-wieder-zu", "1");
+      if (geoeffnet.delete(6)) speichereGeoeffnet(geoeffnet);
+      const rk = "toni-advent-gerubbelt-" + KALENDER.jahr;
+      const r = JSON.parse(localStorage.getItem(rk) || "[]");
+      if (Array.isArray(r) && r.includes(6)) localStorage.setItem(rk, JSON.stringify(r.filter((x) => x !== 6)));
+    }
+  } catch (_) { /* egal */ }
 
   /* ------------------------------------------------------------
    * Durcheinander, aber immer gleiche Reihenfolge
