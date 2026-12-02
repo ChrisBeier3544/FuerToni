@@ -204,6 +204,17 @@
     } catch (_) { /* egal – dann eben ohne Merken */ }
   }
   const geoeffnet = ladeGeoeffnet();
+  // Türchen 6 war im November schon früher offen. Es geht einmalig wieder zu,
+  // damit Toni es am 6.12. nochmal öffnen (und freirubbeln) darf.
+  try {
+    if (localStorage.getItem("toni-tuer6-wieder-zu") !== "1") {
+      localStorage.setItem("toni-tuer6-wieder-zu", "1");
+      if (geoeffnet.delete(6)) speichereGeoeffnet(geoeffnet);
+      const rk = "toni-advent-gerubbelt-" + KALENDER.jahr;
+      const r = JSON.parse(localStorage.getItem(rk) || "[]");
+      if (Array.isArray(r) && r.includes(6)) localStorage.setItem(rk, JSON.stringify(r.filter((x) => x !== 6)));
+    }
+  } catch (_) { /* egal */ }
 
   /* ------------------------------------------------------------
    * Durcheinander, aber immer gleiche Reihenfolge
