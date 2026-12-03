@@ -163,10 +163,10 @@
     return n === FRUEHES_TUERCHEN && d.jahr === KALENDER.jahr && d.monat === 11 && d.tag >= 26;
   }
   // gilt nur für die Türchen selbst (Ostereier und alles andere richten sich weiter nach dem Datum)
-  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr, Türchen 3 am 2.12. um 23 Uhr (alle anderen weiter um 4 Uhr)
+  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr, Türchen 3 am 2.12. um 23 Uhr, Türchen 4 um Mitternacht zum 4.12. (alle anderen weiter um 4 Uhr)
   // feste Uhrzeiten (deutsche Zeit) für diese Türchen
-  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00" };
-  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr" };
+  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00", 4: "2026-12-04T00:00" };
+  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr", 4: "um Mitternacht zum 4. Dezember" };
   function fruehZeit(n) { return FRUEHER_AB[n] ? berlinZeitpunkt(FRUEHER_AB[n]) : null; }
   function erstesFrei(n) {
     const t = fruehZeit(n);
@@ -476,7 +476,7 @@
       }
       // es öffnet sich heute noch früher als sonst
       const bald = d.tag < 24 && fruehZeit(naechste) !== null ? fruehZeit(naechste) - jetzt() : -1;
-      if (bald > 0 && bald < 86400000 && geoeffnet.has(d.tag)) { el.status.textContent = "Heute um " + FRUEHER_AB[naechste].slice(11) + " Uhr wartet Türchen " + naechste + " auf dich ♥️"; return; }
+      if (bald > 0 && bald < 86400000 && geoeffnet.has(d.tag)) { const uhr = FRUEHER_AB[naechste].slice(11); el.status.textContent = (uhr === "00:00" ? "Um Mitternacht" : "Heute um " + uhr + " Uhr") + " wartet Türchen " + naechste + " auf dich ♥️"; return; }
       if (nachtFenster && d.tag < 24 && geoeffnet.has(d.tag)) el.status.textContent = "Um 4 Uhr wartet Türchen " + (d.tag + 1) + " auf dich ♥️";
       else if (geoeffnet.has(d.tag) && inhalt(d.tag).statusOffen) el.status.textContent = inhalt(d.tag).statusOffen;
       else if (inhalt(d.tag).status) el.status.textContent = inhalt(d.tag).status;
