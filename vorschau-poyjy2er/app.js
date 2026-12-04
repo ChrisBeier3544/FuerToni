@@ -163,10 +163,10 @@
     return n === FRUEHES_TUERCHEN && d.jahr === KALENDER.jahr && d.monat === 11 && d.tag >= 26;
   }
   // gilt nur für die Türchen selbst (Ostereier und alles andere richten sich weiter nach dem Datum)
-  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr, Türchen 3 am 2.12. um 23 Uhr, Türchen 4 um Mitternacht zum 4.12. (alle anderen weiter um 4 Uhr)
+  // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr, Türchen 3 am 2.12. um 23 Uhr, Türchen 4 um Mitternacht zum 4.12., Türchen 5 am 4.12. um 17:30 Uhr (alle anderen weiter um 4 Uhr)
   // feste Uhrzeiten (deutsche Zeit) für diese Türchen
-  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00", 4: "2026-12-04T00:00" };
-  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr", 4: "um Mitternacht zum 4. Dezember" };
+  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00", 4: "2026-12-04T00:00", 5: "2026-12-04T17:30" };
+  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr", 4: "um Mitternacht zum 4. Dezember", 5: "am 4. Dezember um 17:30 Uhr" };
   function fruehZeit(n) { return FRUEHER_AB[n] ? berlinZeitpunkt(FRUEHER_AB[n]) : null; }
   function erstesFrei(n) {
     const t = fruehZeit(n);
@@ -287,7 +287,7 @@
   }
   // Gutschein erst am Tag des Eis lesbar machen
   function entpackeEi(ei) {
-    if (ei && ei.geheim && zeitBereit && istVerfuegbar(ei.ab || 1, kalenderDatum())) {
+    if (ei && ei.geheim && zeitBereit && eiSichtbar(ei, kalenderDatum())) {
       Object.assign(ei, entschluessle(ei.geheim, "ei-" + (ei.ab || 1)));
       delete ei.geheim;
     }
@@ -1587,6 +1587,8 @@
 
   function eiSichtbar(ei, d) {
     if (d.jahr > KALENDER.jahr) return true;
+    // steckt das Ei in einem Türchen, das früher aufgeht, kommt es mit dem Türchen
+    if (ei.versteck && ei.versteck.tuerchen && erstesFrei(ei.versteck.tuerchen)) return true;
     return d.jahr === KALENDER.jahr && d.monat === 12 && d.tag >= ei.ab;
   }
 
