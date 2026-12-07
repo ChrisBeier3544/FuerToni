@@ -480,6 +480,11 @@
     20: () => "Psst … heute fallen ab und zu goldene Schneeflocken. Fang mal 5 Stück ✨",
     23: () => "Psst … zieh mal ein Birnchen der Lichterkette nach unten 💡",
   };
+  // 7.12.: ein kleiner, ungenauer Tipp zum Geheimnis des Tages, solange es noch nicht gefunden ist
+  const ACAI_TIPP = "Psst … heute ist hier irgendwo was Leckeres versteckt 😋";
+  function eiGefunden(emblem) {
+    try { const l = JSON.parse(localStorage.getItem("toni-advent-gutscheine-" + KALENDER.jahr) || "[]"); return Array.isArray(l) && l.includes(emblem); } catch (_) { return false; }
+  }
   const tag = () => (ak.kalenderDatum ? ak.kalenderDatum() : ak.intro.datum());
   const wahl = (liste) => liste[Math.floor(Math.random() * liste.length)];
   // Countdown vor dem Geburtstag (bis 26.11., 0:00 Uhr)
@@ -827,6 +832,7 @@
     const liste = [grussVogel()];
     const d = tag();
     if (d.jahr === KALENDER.jahr && d.monat === 12 && d.tag === erstesEi - 1) liste.push(HINWEIS);
+    else if (d.jahr === KALENDER.jahr && d.monat === 12 && d.tag === 7 && !eiGefunden("acai")) liste.push(ACAI_TIPP);
     else if (d.jahr === KALENDER.jahr && d.monat === 12 && TIPPS[d.tag]) liste.push(TIPPS[d.tag]());
     return liste;
   }
