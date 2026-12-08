@@ -480,8 +480,25 @@
     20: () => "Psst … heute fallen ab und zu goldene Schneeflocken. Fang mal 5 Stück ✨",
     23: () => "Psst … zieh mal ein Birnchen der Lichterkette nach unten 💡",
   };
-  // 7.12.: ein kleiner, ungenauer Tipp zum Geheimnis des Tages, solange es noch nicht gefunden ist
-  const ACAI_TIPP = "Psst … heute ist hier irgendwo was Leckeres versteckt 😋";
+  // Ab und zu kleine, ungenaue Tipps zu den Geheimnissen, solange sie noch nicht gefunden sind:
+  // am Tag selbst ganz vage, an den Tagen danach ein bisschen genauer
+  const EI_TIPPS = {
+    matcha: ["Psst … in einem Türchen ist was Grünes versteckt 🤫", "Psst … schau dir Türchen 5 nochmal genau an 👀"],
+    acai: ["Psst … heute ist hier irgendwo was Leckeres versteckt 😋", "Psst … bei den Fotos ganz oben lohnt sich ein Blick 👀"],
+    capybara: ["Psst … hinter einem Türchen hat sich wer versteckt 🤫", "Psst … schau mal genau hinter Türchen 10 👀"],
+    ente: ["Psst … heute quakt es leise in einem Türchen 🤭", "Psst … in Türchen 16 ist noch was versteckt 👀"],
+    blumen: ["Psst … ganz unten auf der Seite blüht was auf 🤫", "Psst … scroll mal ganz nach unten und schau genau 👀"],
+    heimat: ["Psst … auch heute ist noch ein Geheimnis versteckt 🤫", "Psst … im letzten Türchen steckt noch was 👀"],
+  };
+  function eiTipp(d) {
+    if (d.jahr !== KALENDER.jahr || d.monat !== 12) return null;
+    const offen = (KALENDER.eastereggs || []).filter((e) => (e.ab || 99) <= d.tag && EI_TIPPS[e.emblem] && !eiGefunden(e.emblem));
+    if (!offen.length) return null;
+    const ei = offen.reduce((a, b) => (b.ab > a.ab ? b : a));
+    const heute = ei.ab === d.tag;
+    if (Math.random() >= (heute ? 0.7 : 0.35)) return null;
+    return EI_TIPPS[ei.emblem][heute ? 0 : 1];
+  }
   function eiGefunden(emblem) {
     try { const l = JSON.parse(localStorage.getItem("toni-advent-gutscheine-" + KALENDER.jahr) || "[]"); return Array.isArray(l) && l.includes(emblem); } catch (_) { return false; }
   }
@@ -832,8 +849,11 @@
     const liste = [grussVogel()];
     const d = tag();
     if (d.jahr === KALENDER.jahr && d.monat === 12 && d.tag === erstesEi - 1) liste.push(HINWEIS);
-    else if (d.jahr === KALENDER.jahr && d.monat === 12 && d.tag === 7 && !eiGefunden("acai")) liste.push(ACAI_TIPP);
-    else if (d.jahr === KALENDER.jahr && d.monat === 12 && TIPPS[d.tag]) liste.push(TIPPS[d.tag]());
+    else {
+      const ei = eiTipp(d);
+      if (ei) liste.push(ei);
+      else if (d.jahr === KALENDER.jahr && d.monat === 12 && TIPPS[d.tag]) liste.push(TIPPS[d.tag]());
+    }
     return liste;
   }
   function saetzeWeibchen() {
