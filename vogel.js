@@ -480,24 +480,43 @@
     20: () => "Psst … heute fallen ab und zu goldene Schneeflocken. Fang mal 5 Stück ✨",
     23: () => "Psst … zieh mal ein Birnchen der Lichterkette nach unten 💡",
   };
-  // Ab und zu kleine, ungenaue Tipps zu den Geheimnissen, solange sie noch nicht gefunden sind:
-  // am Tag selbst ganz vage, an den Tagen danach ein bisschen genauer
+  // Ab und zu kleine Tipps zu den Geheimnissen, solange sie noch nicht gefunden sind.
+  // Stufe 0: am Tag selbst ganz vage, Stufe 1: an den Tagen danach etwas genauer,
+  // Stufe 2: sobald das nächste Geheimnis da ist, deutlich, Stufe 3: danach fast die Lösung
   const EI_TIPPS = {
-    matcha: ["Psst … in einem Türchen ist was Grünes versteckt 🤫", "Psst … schau dir Türchen 5 nochmal genau an 👀"],
-    acai: ["Psst … heute ist hier irgendwo was Leckeres versteckt 😋", "Psst … bei den Fotos ganz oben lohnt sich ein Blick 👀"],
-    capybara: ["Psst … hinter einem Türchen hat sich wer versteckt 🤫", "Psst … schau mal genau hinter Türchen 10 👀"],
-    ente: ["Psst … heute quakt es leise in einem Türchen 🤭", "Psst … in Türchen 16 ist noch was versteckt 👀"],
-    blumen: ["Psst … ganz unten auf der Seite blüht was auf 🤫", "Psst … scroll mal ganz nach unten und schau genau 👀"],
-    heimat: ["Psst … auch heute ist noch ein Geheimnis versteckt 🤫", "Psst … im letzten Türchen steckt noch was 👀"],
+    matcha: ["Psst … in einem Türchen ist was Grünes versteckt 🤫", "Psst … schau dir Türchen 5 nochmal genau an 👀",
+      "Psst … öffne Türchen 5 und such das kleine Bild 🍵", "Psst … in Türchen 5 ist ein kleines Matcha. Tipp drauf 🍵"],
+    acai: ["Psst … heute ist hier irgendwo was Leckeres versteckt 😋", "Psst … bei den Fotos ganz oben lohnt sich ein Blick 👀",
+      "Psst … zwischen den Fotos ganz oben wartet was 😋", "Psst … oben bei den Fotos ist eine Bowl. Tipp drauf 😋"],
+    capybara: ["Psst … hinter einem Türchen hat sich wer versteckt 🤫", "Psst … schau mal genau hinter Türchen 10 👀",
+      "Psst … im offenen Türchen 10 sitzt jemand Kleines 👀", "Psst … tipp mal auf das Capy hinter Türchen 10 🥰"],
+    ente: ["Psst … heute quakt es leise in einem Türchen 🤭", "Psst … in Türchen 16 ist noch was versteckt 👀",
+      "Psst … öffne Türchen 16 und such das kleine Bild 🦆", "Psst … in Türchen 16 schwimmt ein Entchen. Tipp drauf 🦆"],
+    blumen: ["Psst … ganz unten auf der Seite blüht was auf 🤫", "Psst … scroll mal ganz nach unten und schau genau 👀",
+      "Psst … ganz unten am Seitenende wartet was 🌷", "Psst … ganz unten sind kleine Blumen. Tipp drauf 🌷"],
+    heimat: ["Psst … auch heute ist noch ein Geheimnis versteckt 🤫", "Psst … im letzten Türchen steckt noch was 👀",
+      "Psst … öffne Türchen 24 und such das kleine Bild 🏠", "Psst … in Türchen 24 ist ein kleines Haus. Tipp drauf 🏠"],
   };
+  function eiStufe(ei, d, alle) {
+    const neuere = alle.filter((e) => (e.ab || 99) > ei.ab && (e.ab || 99) <= d.tag);
+    if (!neuere.length) return d.tag === ei.ab ? 0 : 1;
+    const naechstes = Math.min(...neuere.map((e) => e.ab));
+    return neuere.length >= 2 || d.tag > naechstes ? 3 : 2;
+  }
   function eiTipp(d) {
     if (d.jahr !== KALENDER.jahr || d.monat !== 12) return null;
-    const offen = (KALENDER.eastereggs || []).filter((e) => (e.ab || 99) <= d.tag && EI_TIPPS[e.emblem] && !eiGefunden(e.emblem));
+    const alle = KALENDER.eastereggs || [];
+    const offen = alle.filter((e) => (e.ab || 99) <= d.tag && EI_TIPPS[e.emblem] && !eiGefunden(e.emblem))
+      .map((e) => ({ ei: e, stufe: eiStufe(e, d, alle) }));
     if (!offen.length) return null;
-    const ei = offen.reduce((a, b) => (b.ab > a.ab ? b : a));
-    const heute = ei.ab === d.tag;
-    if (Math.random() >= (heute ? 0.7 : 0.35)) return null;
-    return EI_TIPPS[ei.emblem][heute ? 0 : 1];
+    const neuestes = offen.reduce((a, b) => (b.ei.ab > a.ei.ab ? b : a));
+    const aeltere = offen.filter((o) => o !== neuestes);
+    // Ist ein neues Geheimnis da und ein älteres noch versteckt, gibt es meistens den besseren Tipp zum älteren
+    let wahlEi = neuestes;
+    if (aeltere.length && (neuestes.stufe !== 0 || Math.random() < 0.5)) wahlEi = wahl(aeltere);
+    const chance = [0.7, 0.35, 0.6, 0.6][wahlEi.stufe];
+    if (Math.random() >= chance) return null;
+    return EI_TIPPS[wahlEi.ei.emblem][wahlEi.stufe];
   }
   function eiGefunden(emblem) {
     try { const l = JSON.parse(localStorage.getItem("toni-advent-gutscheine-" + KALENDER.jahr) || "[]"); return Array.isArray(l) && l.includes(emblem); } catch (_) { return false; }
