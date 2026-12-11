@@ -165,8 +165,8 @@
   // gilt nur für die Türchen selbst (Ostereier und alles andere richten sich weiter nach dem Datum)
   // Ausnahmen: Türchen 1 öffnet sich um Mitternacht, Türchen 2 schon am 1.12. um 23:35 Uhr, Türchen 3 am 2.12. um 23 Uhr, Türchen 4 um Mitternacht zum 4.12., Türchen 5 am 4.12. um 17:30 Uhr, Türchen 7, 8 und 9 jeweils um Mitternacht (alle anderen weiter um 4 Uhr)
   // feste Uhrzeiten (deutsche Zeit) für diese Türchen
-  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00", 4: "2026-12-04T00:00", 5: "2026-12-04T17:30", 7: "2026-12-07T00:00", 8: "2026-12-08T00:00", 9: "2026-12-09T00:00", 10: "2026-12-10T00:00", 11: "2026-12-11T00:00" };
-  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr", 4: "um Mitternacht zum 4. Dezember", 5: "am 4. Dezember um 17:30 Uhr", 7: "um Mitternacht zum 7. Dezember", 8: "um Mitternacht zum 8. Dezember", 9: "um Mitternacht zum 9. Dezember", 10: "um Mitternacht zum 10. Dezember", 11: "um Mitternacht zum 11. Dezember" };
+  const FRUEHER_AB = { 1: "2026-12-01T00:00", 2: "2026-12-01T23:35", 3: "2026-12-02T23:00", 4: "2026-12-04T00:00", 5: "2026-12-04T17:30", 7: "2026-12-07T00:00", 8: "2026-12-08T00:00", 9: "2026-12-09T00:00", 10: "2026-12-10T00:00", 11: "2026-12-11T00:00", 12: "2026-12-12T00:00" };
+  const FRUEHER_TEXT = { 1: "um Mitternacht zum 1. Dezember", 2: "am 1. Dezember um 23:35 Uhr", 3: "am 2. Dezember um 23 Uhr", 4: "um Mitternacht zum 4. Dezember", 5: "am 4. Dezember um 17:30 Uhr", 7: "um Mitternacht zum 7. Dezember", 8: "um Mitternacht zum 8. Dezember", 9: "um Mitternacht zum 9. Dezember", 10: "um Mitternacht zum 10. Dezember", 11: "um Mitternacht zum 11. Dezember", 12: "um Mitternacht zum 12. Dezember" };
   function fruehZeit(n) { return FRUEHER_AB[n] ? berlinZeitpunkt(FRUEHER_AB[n]) : null; }
   function erstesFrei(n) {
     const t = fruehZeit(n);
